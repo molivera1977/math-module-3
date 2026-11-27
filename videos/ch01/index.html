@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find the bigger amount · Math Module 3</title>
+<link rel="stylesheet" href="../lib/engine.css?v=aef94347">
+<link rel="expect" href="#bar" blocking="render">
+</head>
+<body>
+<script src="../lib/engine.js?v=d6885892"></script>
+<script src="../lib/mm3.js?v=2ebd6c88"></script>
+<script src="../lib/embed.js?v=82d275d3"></script>
+<script src="audio/en/timings.js?v=eb1d861b"></script>
+<script>
+'use strict';
+/* Mr. O's 4th grade · Math Module 3, Lesson 3.1 (4.OA.1, 4.OA.2): times as many, find the bigger amount.
+   The reminder for the Pre-Warm-Up / Warm-Up Watch cards Z01 and W01 and the hint for Practice spots 1, 3, 5, 12.
+   HIS lessons only (11/13 "emphasize what I taught"; 11/16 notes: math-module-3-videos/lesson-notes.md):
+   · read = his test-review routine (11/16 "yes"): red brackets round each fact, green underline under
+     "times as many", red underline under the question
+   · bars = his sheet "Times as Many: Bar Models": "Write the names on the lines at the side. The first person gets
+     1 box. Write the number in the box. 2 times as many means 2 boxes. Write the same number in each box."
+     The smaller number is always the top box (11/7, 11/16).
+   · mult = "Multiply. … Write 6 on the line at the bottom." (the total under the bracket)
+   · words = his Lesson 3.1 board: factor1 × factor2 = product, "groups" / "things in the groups" / "product",
+     in his class words (factor 1 = the number of groups, factor 2 = the number in each group, product = the total)
+   · trap = the site's most common slip here, "Added instead of multiplying", with his "Times as many means ×, not +."
+   Numbers 4 × 9 (tools/check_videos.js: no real test pair, no site question of this kind). Colours: BLUE = the
+   numbers in the problem, ORANGE = the answer, RED = a mistake only, GREEN = his underline under "times as many". */
+const CHAPTER = { number: 1, title: 'Find the bigger amount', minutes: 1, language: 'en' };
+
+const BEATS = [
+  ['intro', 'Find the bigger amount', titleBeat('Lesson 3.1', 'Find the bigger amount', 'Times as many means multiply.')],
+
+  ['read', 'Read the story', (m) => {
+    const p = panel(0);
+    // each sentence shows when Ava reads it
+    S.story = dStory(p, ['Kim has 9 shells.', 'Leo has 4 times as many shells as Kim.', 'How many shells does Leo have?'], 230, 130, m('story'),
+      { size: 44, lead: 72, times: [m('story'), m('s2'), m('s3')] });
+    // "Bracket each fact." — the two facts, one after the other
+    dBracketFact(S.story, 0, m('b1', .2));
+    dBracketFact(S.story, 1, m('b1', .7));
+    // "Underline times as many." (green, as on his pages)
+    dUnderline(S.story, 1, 'times as many', m('ul', .3), GREEN);
+    // "Underline the question." (red)
+    dUnderline(S.story, 2, null, m('q', .3), RED);
+  }],
+
+  ['bars', 'Draw the bar model', (m) => {
+    const p = S.story.g.parentNode;
+    S.bar = dBarModel(p, { x: 520, yTop: 410, yBot: 545, w: 120, h: 90, t: 4, names: ['Kim', 'Leo'] });
+    // "Write the names on the lines at the side."
+    S.bar.names(m('names', .3));
+    // "Kim has the smaller number. Kim gets one box of nine." — the box first, then its tag (Video Director 11/16)
+    S.bar.top(m('top', .1));
+    S.bar.tagTop(m('small', .2));
+    S.bar.write('top', '9', m('nine'));
+    // "Four times as many means four boxes."
+    S.bar.boxes(m('groups', .9), .3);
+    // "Write nine in each box."
+    S.bar.writeAll('9', m('same', .6), .25);
+  }],
+
+  ['mult', 'Multiply', (m) => {
+    const p = S.story.g.parentNode;
+    // "Multiply. Four times nine is thirty-six." — the "?" waits for the answer
+    S.bar.bracket(m('eq', -.2), '?');
+    S.eq = dAsk(p, [{ t: '4', fill: BLUE }, ' × ', { t: '9', fill: BLUE }, ' = ', { t: '36', fill: ORANGE }], 4, 1330, 560, m('eq', .5), { size: 76, card: BLUE_BG });
+    dReveal(S.eq, m('eq', 2.6));
+    // "Write thirty-six under the bracket."
+    S.bar.total('36', m('total', .9));
+    // "Leo has thirty-six shells." (no unspoken "larger number" tag here: Ava does not say it in this video)
+    dText(p, 'Leo has 36 shells.', 800, 772, m('ans'), { size: 48, fill: ORANGE, weight: 800 });
+    // "Four times as many as nine is thirty-six." — his frame (Lesson 3.1), for the questions that ask it with no story
+    dLine(p, [{ t: '4', fill: BLUE }, ' times as many as ', { t: '9', fill: BLUE }, ' is ', { t: '36', fill: ORANGE }, '.'], 800, 856, m('frame'), { size: 46 });
+  }, { minDur: 13 }],
+
+  ['words', 'What each number means', (m) => {
+    const p = panel(0);
+    // the bar model stays in view, raised (Video Director 11/16): what each number means is pointed at on it
+    const b = dBarModel(p, { x: 600, yTop: 120, yBot: 245, w: 110, h: 84, t: 4, names: ['Kim', 'Leo'], size: 46, nameSize: 36 });
+    b.names(.05, 0); b.top(.05); b.write('top', '9', .05); b.boxes(.05, 0); b.writeAll('9', .1, 0); b.bracket(.1, '36', ORANGE);
+    // "Four is factor one, the number of groups." — the four boxes light up; "Nine is factor two, …" — one 9; "… the total." — 36
+    const glow = (x, y, w, h, t0) => { const r = mk('rect', { x, y, width: w, height: h, rx: 14, fill: 'none', stroke: TEAL, 'stroke-width': 7 }, p); put(r, { o: 0 }); show(r, t0, .3); hide(r, t0 + 1.6, .4); };
+    glow(600 - 10, 245 - 52, 4 * 110 + 20, 104, m('f1', .6));
+    glow(600 + 110 + 6, 245 - 46, 110 - 12, 92, m('f2', .6));
+    glow(600 + 2 * 110 - 60, 245 + 42 + 40, 120, 76, m('p', .6));
+    dFrame(p, [4, 9, 36], 800, 560, [m('f1'), m('f2'), m('p')], { tNums: .4 });
+  }],
+
+  ['trap', 'Watch out', (m) => {
+    const p = panel(0);
+    dWatchOut(p, .3, 800, 110);
+    // "Four plus nine is thirteen." — only the wrong answer is red
+    const bad = ['4 + 9 = ', { t: '13', fill: RED }];
+    dMistake(p, bad, 800, 300, m('add'), null, { size: 76, strike: [1, 1] });
+    // "Do not add."
+    dDoNot(p, 'Do not add.', 800, 420, m('x'));
+    // "Times as many means times, not plus." — the right line beside it, with his words
+    dRight(p, [{ t: '4', fill: BLUE }, ' × ', { t: '9', fill: BLUE }, ' = ', { t: '36', fill: ORANGE }], 800, 580, m('rule'), { size: 76 });
+    dText(p, 'Times as many means ×, not +.', 800, 740, m('rule', .5), { size: 48, fill: INK, weight: 800 });
+  }, { minDur: 10.5 }],
+
+  ['wrap', 'Remember', rememberBeat([['The smaller number is the top box.', 'w1'], ['Count the boxes.', 'w2'], ['Multiply.', 'w3']])],
+].map(([id, title, run, extra]) => ({ id, title, run, ...extra }));
+
+boot();
+</script>
+</body>
+</html>

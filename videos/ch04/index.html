@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How many times as many · Math Module 3</title>
+<link rel="stylesheet" href="../lib/engine.css?v=aef94347">
+<link rel="expect" href="#bar" blocking="render">
+</head>
+<body>
+<script src="../lib/engine.js?v=d6885892"></script>
+<script src="../lib/mm3.js?v=2ebd6c88"></script>
+<script src="../lib/embed.js?v=82d275d3"></script>
+<script src="audio/en/timings.js?v=0902879d"></script>
+<script>
+'use strict';
+/* Mr. O's 4th grade · Math Module 3, Lesson 3.3 (4.OA.1, 4.OA.2): how many times as many, factor 1 is missing.
+   The reminder for the Warm-Up Watch card W17 and the hint for Practice spot 11.
+   HIS lessons only (11/13 "emphasize what I taught"; 11/16 notes: math-module-3-videos/lesson-notes.md):
+   · read = his test-review routine (11/16 "yes"): red brackets round each fact, green underline under
+     "times as many", red underline under the question (here "times as many" is IN the question, so his red line
+     runs just under the green one)
+   · bars = his sheet "Times as Many: Bar Models": "Write the names on the lines at the side." The smaller number is
+     always the top box (11/7, 11/16): Max gets 1 box of 7. Zoe's total, 21, goes at the bottom.
+   · count = his classwork Side B: "Now factor 1 is missing. Factor 1 tells how many times. Ana gets 1 box of 3. Count by
+     3s to reach 12: 3, 6, 9, 12. That is 4 boxes of 3." and "Trace one dashed box for each group until you reach the
+     total. Count the boxes." One box for each count, the running count under it, then the bracket over the total.
+   · eq = his ink "n × 7 = 35" → "35 ÷ 7 = n" (3.3 p09): the unknown is factor 1, so "? × 7 = 21", then "21 ÷ 7 = 3"
+   · trap = the site's slip here, subtracting; his fix: count the boxes. The series' Watch-out layout (11/16): the wrong
+     line on top with its slash, the "Do not" line, the right line with dRight's ✓, held at least 2.5 s.
+   Not the HMH anchor chart (his answer 11/16: "I dont do it that way"). Numbers 3 × 7 = 21 (scripts.md: checked by
+   tools/check_videos.js). Colours: BLUE = the numbers in the problem, ORANGE = the answer, RED = a mistake only,
+   GREEN = his underline under "times as many", TEAL = counting. */
+const CHAPTER = { number: 4, title: 'How many times as many', minutes: 1, language: 'en' };
+
+/* ── local helpers (the kit lacks them) ── */
+// his red underline under the question, 14 px under his green one: both lines are on the question here
+const underlineLow = (story, i, t0, color = RED) => {
+  const { a, b, y } = story.span(i), yy = y + story.size * .2 + 14;
+  return draw(path(story.g, `M${a} ${yy}H${b}`, { stroke: color, 'stroke-width': 5, 'stroke-linecap': 'round', fill: 'none' }, { d: 0 }), t0, .45);
+};
+// the kit's bracket, drawn at by (lower than bar.bracket draws it): the running counts sit between the boxes and it
+const bracketAt = (bar, by, t0) => {
+  const a = bar.x + 4, b = bar.x + bar.t * bar.w - 4, mid = (a + b) / 2;
+  draw(path(bar.g, `M${a} ${by}q0 18 18 18H${mid - 14}q14 0 14 16q0 -16 14 -16H${b - 18}q18 0 18 -18`, { stroke: INK, 'stroke-width': 4, fill: 'none' }, { d: 0 }), t0, .5);
+};
+// a pop IN PLACE: a bar box is drawn at stage coordinates, so dNudge (a scale) swings it from the stage corner
+// (bar.count() does that: a box jumps ~120 px). The box goes into a group centred on it, and that group pops.
+const popAt = (e, cx, cy, t0) => {
+  if (!e._pivot) {
+    const outer = G(e.parentNode, { x: cx, y: cy }), inner = G(outer, { x: -cx, y: -cy });
+    e.parentNode.insertBefore(outer, e);
+    inner.appendChild(e);
+    e._pivot = outer;
+  }
+  dNudge(e._pivot, t0);
+};
+// "Count the boxes.": 1, 2, 3 … over the bottom boxes, each box popping in place (bar.count() without the jump)
+const countBoxes = (bar, t0, gap = .45) => bar.bots.map((bx, i) => {
+  const e = T(bar.g, String(i + 1), { x: bar.boxX(i), y: bar.yBot - bar.h / 2 - 16, size: 34, anchor: 'middle', weight: 800, fill: TEAL, o: 0 });
+  show(e, t0 + i * gap, .2);
+  popAt(bx, bar.boxX(i), bar.yBot, t0 + i * gap);
+  return e;
+});
+
+// the bar model's rows: the running counts under the boxes, the bracket under them, Zoe's total under the bracket
+const RUN_Y = 631, BRACKET_Y = 650, TOTAL_Y = BRACKET_Y + 34 + 45;
+
+const BEATS = [
+  ['intro', 'How many times as many', (m) => {
+    titleBeat('Lesson 3.3', 'How many times as many?', 'Factor 1 is missing.')(m);
+    // "Factor one tells how many times." — the second line when Ava says it
+    dText(S.panel, 'Factor 1 tells how many times.', 800, 640, m('sub2'), { size: 40, fill: COL.dim });
+  }],
+
+  ['read', 'Read the story', (m) => {
+    const p = panel(0);
+    // each sentence shows when Ava reads it (one story per line, so each keeps its own time)
+    const lines = ['Zoe has 21 kites.', 'Max has 7 kites.', 'How many times as many kites does Zoe have as Max?'];
+    S.story = lines.map((str, i) => dStory(p, [str], 230, 130 + i * 72, m(['story', 's2', 's3'][i]), { size: 44 }));
+    // "Bracket each fact." — the two facts, one after the other
+    dBracketFact(S.story[0], 0, m('b1', .2));
+    dBracketFact(S.story[1], 0, m('b1', .7));
+    // "Underline times as many." (green, as on his pages)
+    dUnderline(S.story[2], 0, 'times as many', m('ul', .6), GREEN);
+    // "Underline the question." (red)
+    underlineLow(S.story[2], 0, m('q', .5));
+  }],
+
+  ['bars', 'Draw the bar model', (m) => {
+    const p = S.story[0].g.parentNode;
+    S.bar = dBarModel(p, { x: 520, yTop: 390, yBot: 540, w: 120, h: 90, t: 3, names: ['Max', 'Zoe'] });
+    // "Write the names on the lines at the side."
+    S.bar.names(m('names', .3));
+    // "Max has the smaller number." — his box first, then its tag (never a tag beside an empty board)
+    S.bar.top(m('small', -.3));
+    S.bar.tagTop(m('small'));
+    // "Max gets one box of seven."
+    popAt(S.bar.topBox, S.bar.boxX('top'), S.bar.yTop, m('box', .1));
+    S.bar.write('top', '7', m('seven'));
+    // "Zoe's total is twenty-one." — at the bottom, where the bracket will close over it
+    S.total = dText(p, '21', S.bar.x + S.bar.t * S.bar.w / 2, TOTAL_Y, m('t21'), { size: 50, fill: BLUE, weight: 800 });
+  }],
+
+  ['count', 'Count by sevens', (m) => {
+    const b = S.bar;
+    // "Count by sevens to reach twenty-one." — point at the 7 box, then at the total
+    popAt(b.topBox, b.boxX('top'), b.yTop, m('sev'));
+    dNudge(S.total, m('to21'));
+    // "Seven. Fourteen. Twenty-one." — one box of 7 for each count, landing with its 7, its running count under it
+    const runs = [['c2', '7'], ['c3', '14'], ['c4', '21']].map(([k, n], i) => {
+      put(b.bots[i], { y: -18 });
+      tw(b.bots[i], { o: 1, y: 0 }, m(k, -.1), .35, out);
+      b.write(i, '7', m(k, -.1));
+      return dText(b.g, n, b.boxX(i), RUN_Y, m(k, .25), { size: 40, fill: TEAL, weight: 800 });
+    });
+    // the total is reached: the bracket closes the boxes over the 21, and the running counts go (no 21 over a 21)
+    bracketAt(b, BRACKET_Y, m('c4', .45));
+    runs.forEach(e => hide(e, m('c4', .95), .3));
+    // "That is three boxes of seven." — count the boxes; the 3 lands on "three"
+    countBoxes(b, m('three', -.5), .25);
+  }],
+
+  ['eq', 'Three times seven', (m) => {
+    const p = S.story[0].g.parentNode;
+    // "? × 7 = 21" writes on before Ava speaks (pre): the 7 and the 21 are the problem's; the ? waits for "Three"
+    S.eq = dAsk(p, [{ t: '3', fill: ORANGE }, ' × ', { t: '7', fill: BLUE }, ' = ', { t: '21', fill: BLUE }], 0, 1300, 562, .3, { size: 76, card: BLUE_BG });
+    S.eq.row.slice(1).forEach(e => show(e, .3, .5));
+    // "Three times seven is twenty-one."
+    dReveal(S.eq, m('eq'));
+    // "Or divide. Twenty-one divided by seven is three." — his boards always write the divide line; its 3 waits for her
+    const dv = dAsk(p, [{ t: '21', fill: BLUE }, ' ÷ ', { t: '7', fill: BLUE }, ' = ', { t: '3', fill: ORANGE }], 4, 1300, 700, m('dv', .35), { size: 76, card: BLUE_BG });
+    dReveal(dv, m('d3'));
+    // "Zoe has three times as many kites as Max."
+    dText(p, 'Zoe has 3 times as many kites as Max.', 800, 830, m('ans'), { size: 48, fill: ORANGE, weight: 800 });
+  }, { pre: 1.4 }],
+
+  ['trap', 'Watch out', (m) => {
+    const p = panel(0);
+    dWatchOut(p, .3, 800, 110);
+    // "Twenty-one minus seven is fourteen." — the line as she reads it; only the wrong number is red, and it waits for her
+    const bad = dLine(p, [{ t: '21', fill: INK }, ' − ', { t: '7', fill: INK }, ' = ', { t: '14', fill: RED }], 800, 300, m('sub2'), { size: 76, card: RED_BG });
+    put(bad.row[4], { o: 0 });
+    show(bad.row[4], m('f14'), .3);
+    dStrike(bad, m('f14', .6), RED, [4, 4]);
+    // "Do not subtract."
+    dDoNot(p, 'Do not subtract.', 800, 420, m('x'));
+    // "Count the boxes. Three." — the right line: Zoe's three boxes of 7 again, counted, and the answer with dRight's ✓
+    // (the boxes and the answer card together are centred on the stage)
+    const mini = dBarModel(p, { x: 460, yTop: 470, yBot: 620, w: 120, h: 90, t: 3 });
+    mini.boxes(m('cnt'), .2);
+    mini.writeAll('7', m('cnt'), .2);
+    countBoxes(mini, m('three', -.8), .4);
+    dRight(p, [{ t: '3', fill: ORANGE }], 1020, 643, m('three', .3), { size: 76 });
+  }, { minDur: 11.5 }],
+
+  ['wrap', 'Remember', rememberBeat([['The smaller number is the top box.', 'w1'], ['Count by factor 2 to the total.', 'w2'], ['Count the boxes.', 'w3']])],
+].map(([id, title, run, extra]) => ({ id, title, run, ...extra }));
+
+boot();
+</script>
+</body>
+</html>

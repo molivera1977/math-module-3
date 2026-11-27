@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find the smaller amount · Math Module 3</title>
+<link rel="stylesheet" href="../lib/engine.css?v=aef94347">
+<link rel="expect" href="#bar" blocking="render">
+</head>
+<body>
+<script src="../lib/engine.js?v=d6885892"></script>
+<script src="../lib/mm3.js?v=2ebd6c88"></script>
+<script src="../lib/embed.js?v=82d275d3"></script>
+<script src="audio/en/timings.js?v=be4c66d1"></script>
+<script>
+'use strict';
+/* Mr. O's 4th grade · Math Module 3, Lesson 3.3 (4.OA.1, 4.OA.2): times as many, find the smaller amount (factor 2 is
+   missing). The reminder for the Pre-Warm-Up / Warm-Up Watch cards Z13 and W12 and the hint for Practice spots 4, 13, 17.
+   HIS lessons only (11/13 "emphasize what I taught"; 11/16 notes: math-module-3-videos/lesson-notes.md):
+   · read = his test-review routine (11/16 "yes"): red brackets round each fact, green underline under
+     "times as many", red underline under the question
+   · bars = his Missing Factor classwork (Oct 28, Nov 5; 3.3 p07/p11/p19/p22): "Write the names on the lines at the side.
+     Each box is one group. Write the total under the bracket." The smaller number is always the top box (11/7, 11/16):
+     Raj's box and each of Mia's boxes wait with a "?" (he writes n or ? in every box on his boards).
+   · share = his ink 3.3 p02 "3 × □ = 18 → 18 ÷ 3 = 6" and his labels "Divide:" / "Check:" → 6 × ? = 60, Divide:, then
+     "Share 12 into 4 equal groups." → the 60 under the bracket is shared out: six 10s travel up into Mia's boxes
+     (the series' only picture of dividing), 60 ÷ 6 = ?, then Raj's box is 10.
+   · check = "Check: 4 × 3 = 12." → Check: 6 × 10 = 60
+   · trap = the site's slip on this kind, "Subtracted instead of dividing" (on his test-review page he wrote the divide
+     step, not a subtraction).
+   Numbers 60 ÷ 6 = 10 (scripts.md, checked by tools/check_videos.js). Colours: BLUE = the numbers in the problem,
+   ORANGE = the answer, RED = a mistake only, GREEN = his underline under "times as many". Every number shows when Ava
+   says it ([[marks]] per word); the story's sentences each show when she reads them.
+   LOCAL HELPER (the kit lacks it): flashBox — see below. */
+const CHAPTER = { number: 3, title: 'Find the smaller amount', minutes: 1, language: 'en' };
+
+/* LOCAL HELPER: point at one bar box (i = 'top' or a bottom box) with a coloured outline that flashes on and off.
+   Opacity only: scaling the box (the kit's dNudge, or a scale about its centre) left the boxes painted off in the stage
+   corner in some screenshots (11/16), and dNudge scales about the stage corner anyway (the boxes are drawn in stage units). */
+const flashBox = (bar, i, t0, color = TEAL) => {
+  const left = i === 'top' ? bar.x : bar.x + i * bar.w, top = (i === 'top' ? bar.yTop : bar.yBot) - bar.h / 2;
+  const r = mk('rect', { x: left - 5, y: top - 5, width: bar.w + 10, height: bar.h + 10, rx: 14, fill: 'none', stroke: color, 'stroke-width': 7 }, bar.g);
+  put(r, { o: 0 });
+  show(r, t0, .12);
+  hide(r, t0 + .5, .3);
+  return r;
+};
+const EQX = 1290, EQS = 70;   // the right-hand column (6 × ? = 60, Divide:, the divide line, Check:, the check line)
+
+const BEATS = [
+  ['intro', 'Find the smaller amount', titleBeat('Lesson 3.3', 'Find the smaller amount', 'Share the total into equal groups.')],
+
+  ['read', 'Read the story', (m) => {
+    const p = panel(0);
+    // each sentence shows when Ava reads it (dStory shows its lines at t0, so t0 is the last one's mark and the first
+    // two are shown earlier at their own marks)
+    S.story = dStory(p, ['Mia has 60 stamps.', 'Mia has 6 times as many stamps as Raj.', 'How many stamps does Raj have?'], 230, 130, m('s3'), { size: 44, lead: 72, gap: 0 });
+    show(S.story.lines[0].el, m('story'), .4);
+    show(S.story.lines[1].el, m('s2'), .4);
+    // "Bracket each fact." — the two facts, one after the other
+    dBracketFact(S.story, 0, m('b1', .2));
+    dBracketFact(S.story, 1, m('b1', .7));
+    // "Underline times as many." (green, as on his pages)
+    dUnderline(S.story, 1, 'times as many', m('ul', .3), GREEN);
+    // "Underline the question." (red)
+    dUnderline(S.story, 2, null, m('q', .3), RED);
+  }],
+
+  ['bars', 'Draw the bar model', (m) => {
+    const p = S.story.g.parentNode;
+    S.bar = dBarModel(p, { x: 400, yTop: 400, yBot: 530, w: 100, h: 90, t: 6, names: ['Raj', 'Mia'] });
+    // "Write the names on the lines at the side."
+    S.bar.names(m('names', .3));
+    // "Raj has the smaller number, the top box." — the box first, his tag 0.3 s later, then the ? (the number we do not know)
+    S.bar.top(m('small'));
+    S.bar.tagTop(m('small', .3));
+    S.rajQ = S.bar.write('top', '?', m('topbox', .2), INK);
+    // "Mia has six groups." — each box is one group, a ? in each (we do not know them yet)
+    S.bar.boxes(m('six'), .2);
+    S.miaQ = S.bar.writeAll('?', m('six', .35), .2, INK);
+    // "Write Mia's total under the bracket, sixty."
+    S.bar.bracket(m('brk'), '');
+    S.bar.total('60', m('sixty'), BLUE);
+  }],
+
+  ['share', 'Share into equal groups', (m) => {
+    const p = S.story.g.parentNode, bar = S.bar;
+    // "Six times what is sixty?" — his missing-factor line; "= 60" when Ava says "is sixty"
+    const ask = dLine(p, [{ t: '6', fill: BLUE }, ' × ', { t: '?', fill: INK }, ' = ', { t: '60', fill: BLUE }], EQX, 400, m('q'), { size: EQS, card: BLUE_BG });
+    ask.row.slice(3).forEach(e => { put(e, { o: 0 }); show(e, m('q', .95), .3); });
+    // "Divide." — his label
+    dText(p, 'Divide:', EQX, 500, m('div'), { size: 44, fill: INK, weight: 800 });
+    // "Share sixty into six equal groups." — point at the 60, then at each of the six groups
+    dNudge(bar._label, m('s60'));
+    bar.bots.forEach((b, i) => flashBox(bar, i, m('s6', i * .14)));
+    // "Each group gets ten." — SHARE the 60: a 10 leaves the 60 for each box in turn and lands on its ? (the first leaves
+    // as Ava says "ten"; the 60 stays under the bracket, the total)
+    const lx = bar._mid, ly = bar.yBot + bar.h / 2 + 16 + 34 + 50 * .9;   // where dBarModel writes the bracket's total
+    bar.bots.forEach((b, i) => {
+      const t = m('ten', -.15 + i * .2), e = T(bar.g, '10', { x: lx, y: ly, size: 50, anchor: 'middle', weight: 700, fill: ORANGE, o: 0 });
+      show(e, t, .15);                                            // it leaves the 60 as it shows: barely on top of it
+      tw(e, { x: bar.boxX(i), y: bar.yBot + 50 * .35 }, t, .4, io);
+      hide(S.miaQ[i], t + .12, .15);                              // its box's ? is gone before it lands
+    });
+    // "Sixty divided by six is ten." — the "?" waits for the answer
+    S.eq = dAsk(p, [{ t: '60', fill: BLUE }, ' ÷ ', { t: '6', fill: BLUE }, ' = ', { t: '10', fill: ORANGE }], 4, EQX, 595, m('eq', .4), { size: EQS, card: BLUE_BG });
+    dReveal(S.eq, m('eqten'));
+    // "Raj's box is ten." — his box flashes, then the ? becomes 10
+    flashBox(bar, 'top', m('fill'), ORANGE);
+    hide(S.rajQ, m('rten'), .2);
+    bar.write('top', '10', m('rten', .1), ORANGE);
+  }],
+
+  ['check', 'Check with times', (m) => {
+    const p = S.story.g.parentNode;
+    // "Check. Six times ten is sixty." — his label "Check:", then the times line; the 60 waits for "sixty"
+    dText(p, 'Check:', EQX, 695, m('check', .1), { size: 44, fill: INK, weight: 800 });
+    S.chk = dAsk(p, [{ t: '6', fill: BLUE }, ' × ', { t: '10', fill: ORANGE }, ' = ', { t: '60', fill: BLUE }], 4, EQX, 790, m('six'), { size: EQS, card: BLUE_BG });
+    dReveal(S.chk, m('c60'));
+    // "Raj has ten stamps."
+    dText(p, 'Raj has 10 stamps.', 700, 800, m('ans'), { size: 48, fill: ORANGE, weight: 800 });
+  }],
+
+  ['trap', 'Watch out', (m) => {
+    const p = panel(0);
+    dWatchOut(p, .3, 800, 110);
+    // the series' Watch-out layout: the wrong line on top, its wrong number slashed; dDoNot; the right line below with ✓
+    // "Sixty minus six is fifty-four." — the 54 waits for "fifty-four", then only the wrong answer is slashed
+    const bad = dAsk(p, [{ t: '60', fill: INK }, ' − ', { t: '6', fill: INK }, ' = ', { t: '54', fill: RED }], 4, 800, 290, m('sub2'), { size: 76, card: RED_BG });
+    dReveal(bad, m('f54'));
+    dStrike(bad, m('f54', .5), RED, [4, 4]);
+    // "Do not subtract."
+    dDoNot(p, 'Do not subtract.', 800, 420, m('x'));
+    // "Share it. Sixty divided by six is ten." — the right line (dRight's orange card and ✓), its 10 and ✓ waiting for "ten"
+    dText(p, 'Share it.', 800, 550, m('div'), { size: 48, fill: INK, weight: 800 });
+    const good = dAsk(p, [{ t: '60', fill: BLUE }, ' ÷ ', { t: '6', fill: BLUE }, ' = ', { t: '10', fill: ORANGE }], 4, 800, 690, m('d60'), { size: 76, card: ORANGE_BG });
+    dReveal(good, m('dten'));
+    dTick(p, good._card.x + good._card.w + 44, 690 - 76 * .3, m('dten', .4));
+  }, { minDur: 12 }],
+
+  ['wrap', 'Remember', rememberBeat([['Put the total under the bracket.', 'w1'], ['Share it into equal groups.', 'w2'], ['Multiply to check.', 'w3']])],
+].map(([id, title, run, extra]) => ({ id, title, run, ...extra }));
+
+boot();
+</script>
+</body>
+</html>

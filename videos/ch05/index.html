@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>True or false · Math Module 3</title>
+<link rel="stylesheet" href="../lib/engine.css?v=aef94347">
+<link rel="expect" href="#bar" blocking="render">
+</head>
+<body>
+<script src="../lib/engine.js?v=d6885892"></script>
+<script src="../lib/mm3.js?v=2ebd6c88"></script>
+<script src="../lib/embed.js?v=82d275d3"></script>
+<script src="audio/en/timings.js?v=90a8b7c3"></script>
+<script>
+'use strict';
+/* Mr. O's 4th grade · Math Module 3, Lesson 3.1 (4.OA.1): is a times-as-many sentence true or false?
+   The reminder for the Warm-Up Watch card W21 and the hint for Practice spots 6, 7, 8.
+   HIS lessons only (11/13 "emphasize what I taught"; 11/16 notes: math-module-3-videos/lesson-notes.md):
+   · s1 = his test-review routine for true or false: he circles "32 is", "8 times", "as 4." (his frame "is" / "times" /
+     "as", 3.1 p02). Each circle takes a space on both sides of its words (so it clears the letters), and the pieces
+     stand apart so no two circles touch.
+   · k1 = he writes the × fact (8 × 4 = 32), then marks it True. The check row "20 = 20" is the site's own W21 picture
+     ("15 = 15. True.").
+   · s2 = the false one: he wrote "2 × 9 = 19", which does not match, so False. The check row says "48 is not 54" in
+     words, as Ava says it (no ≠: 11/16 review).
+   · trap = the site's slip here, "Did not check with multiplication", in the series' Watch-out layout (11/16): the wrong
+     line on top with its slash (a guessed True), the right line below with dRight's ✓, held at least 2.5 s.
+   Numbers 2 × 10 = 20 (true) and 6 × 8 = 48, not 54 (false) (scripts.md: checked by tools/check_videos.js).
+   Colours: BLUE = the numbers in the problem, ORANGE = the answer (the product, and True or False), RED = a mistake
+   only (the ✗ of the false sentence, the guessed True), GREEN = the ✓. */
+const CHAPTER = { number: 5, title: 'True or false', minutes: 1, language: 'en' };
+
+/* ── local helpers (the kit lacks them) ── */
+// the sentence on one line, centred (dStory starts at x: it is measured first)
+const sentence = (p, str, y, t0, size = 60) => dStory(p, [str], 800 - uiW(str, size) / 2, y, t0, { size });
+// his check row, "20 = 20" or "48 is not 54", ending at x 760: each piece when Ava says it (times[k] for piece k)
+const checkRow = (p, items, times, y) => {
+  const line = dLine(p, items, 760, y, times[0], { size: 76, anchor: 'end' });
+  line.row.forEach((e, k) => { if (k) { put(e, { o: 0 }); show(e, times[k], .35); } });
+  return line;
+};
+// a red ✗ (the kit has only the ✓)
+const dCross = (p, x, y, t0, color = RED) => {
+  [`M${x - 20} ${y - 22}L${x + 20} ${y + 18}`, `M${x + 20} ${y - 22}L${x - 20} ${y + 18}`].forEach((d, i) =>
+    draw(path(p, d, { stroke: color, 'stroke-width': 9, 'stroke-linecap': 'round', fill: 'none' }, { d: 0 }), t0 + i * .2, .25));
+};
+// the answer, True or False, after the check row (from x), with its mark
+const verdict = (p, word, y, t0, ok, x = 840) => {
+  dText(p, word, x, y, t0, { size: 64, fill: ORANGE, weight: 800, anchor: 'start' });
+  const mx = x + uiW(word, 64) * 1.08 + 52;
+  if (ok) dTick(p, mx, y - 24, t0 + .3); else dCross(p, mx, y - 24, t0 + .3);
+};
+// a line of WORDS in the sentence's font (dLine draws maths), built like a dLine so dStrike can slash one piece:
+// items = [{ t, fill }], centred on x, on a soft card
+const wordLine = (p, items, x, y, t0, { size = 52, card = null } = {}) => {
+  const g = G(p, { o: 0 }), ws = items.map(it => uiW(it.t, size)), w = ws.reduce((a, b) => a + b, 0);
+  let left = x - w / 2;
+  const row = items.map((it, k) => {
+    const e = T(g, it.t, { x: left + ws[k] / 2, y, size, anchor: 'middle', weight: 600, fill: it.fill || INK });
+    e._px = left + ws[k] / 2; e._w = ws[k]; left += ws[k];
+    return e;
+  });
+  if (card) {
+    const cw = w + size * 1.1;
+    g.insertBefore(mk('rect', { x: x - cw / 2, y: y - size * .98, width: cw, height: size * 1.36, rx: size * .38, fill: card }, g), g.firstChild);
+  }
+  show(g, t0, .5);
+  return Object.assign(g, { row: Object.assign(row, { w, x, y, size }) });
+};
+
+const BEATS = [
+  ['intro', 'True or false', titleBeat('Lesson 3.1', 'True or false?', 'Multiply to check.')],
+
+  ['s1', 'Circle is, times, and as', (m) => {
+    const p = panel(0);
+    // "Twenty is two times as many as ten."
+    S.s1 = sentence(p, ' 20 is      2 times     as many     as 10. ', 220, m('s'));
+    // "Circle is. Circle times. Circle as." — each circle on its word
+    dCircleWords(S.s1, 0, ' 20 is ', m('c1', .58));
+    dCircleWords(S.s1, 0, ' 2 times ', m('c2', .56));
+    dCircleWords(S.s1, 0, ' as 10. ', m('c3', .57));
+  }],
+
+  ['k1', 'Multiply to check', (m) => {
+    const p = S.s1.g.parentNode;
+    // "Write the times fact. Two times ten is twenty." — the 20 waits for Ava
+    const fact = dAsk(p, [{ t: '2', fill: BLUE }, ' × ', { t: '10', fill: BLUE }, ' = ', { t: '20', fill: ORANGE }], 4, 800, 430, m('eq', .5), { size: 76, card: BLUE_BG });
+    dReveal(fact, m('tw'));
+    // "Twenty and twenty are the same." — the product's 20, the sentence's 20, then "="
+    checkRow(p, [{ t: '20', fill: ORANGE }, ' = ', { t: '20', fill: BLUE }], [m('same'), m('sm'), m('and20')], 650);
+    // "True."
+    verdict(p, 'True', 650, m('t'), true);
+  }, { minDur: 9.2 }],
+
+  ['s2', 'Is this one true?', (m) => {
+    const p = panel(0);
+    // "Fifty-four is six times as many as eight."
+    const s2 = sentence(p, ' 54 is      6 times     as many     as 8. ', 220, m('s'));
+    // "Circle is, times, and as."
+    dCircleWords(s2, 0, ' 54 is ', m('ci'));
+    dCircleWords(s2, 0, ' 6 times ', m('ct', .15));
+    dCircleWords(s2, 0, ' as 8. ', m('ca'));
+    // "Six times eight is forty-eight."
+    const fact = dAsk(p, [{ t: '6', fill: BLUE }, ' × ', { t: '8', fill: BLUE }, ' = ', { t: '48', fill: ORANGE }], 4, 800, 430, m('eq'), { size: 76, card: BLUE_BG });
+    dReveal(fact, m('f48'));
+    // "Forty-eight is not fifty-four." — in her words
+    checkRow(p, [{ t: '48', fill: ORANGE }, ' is not ', { t: '54', fill: BLUE }], [m('diff'), m('isn'), m('f54')], 650);
+    // "False."
+    verdict(p, 'False', 650, m('f'), false);
+  }, { minDur: 13.8 }],
+
+  ['trap', 'Watch out', (m) => {
+    const p = panel(0);
+    dWatchOut(p, .3, 800, 110);
+    // "Do not guess true." — the wrong line: a True guessed from the numbers, slashed
+    const bad = wordLine(p, [{ t: '54 is 6 times as many as 8' }, { t: '   →   ' }, { t: 'True', fill: RED }], 800, 300, m('g'), { card: RED_BG });
+    put(bad.row[2], { o: 0 });
+    show(bad.row[2], m('tr'), .3);
+    dStrike(bad, m('tr', .5), RED, [2, 2]);
+    // "Multiply first. Six times eight is not fifty-four. It is false." — the right line, then False with its ✓
+    const good = dLine(p, [{ t: '6', fill: BLUE }, ' × ', { t: '8', fill: BLUE }, ' = ', { t: '48', fill: ORANGE }, ' not ', { t: '54', fill: BLUE }],
+      0, 520, m('m', .2), { size: 64, card: ORANGE_BG, anchor: 'start' });
+    good.row.slice(5).forEach(e => { put(e, { o: 0 }); show(e, m('nt'), .35); });
+    // the right line and its answer, centred together on the stage
+    const gw = good._card.w, fw = uiW('False', 64) * 1.08 + 110, left = 800 - (gw + 60 + fw) / 2;
+    put(good, { x: left - good._card.x });
+    verdict(p, 'False', 520, m('fl', -.1), true, left + gw + 60);
+  }, { minDur: 11.3 }],
+
+  ['wrap', 'Remember', rememberBeat([['Circle is, times, and as.', 'w1'], ['Multiply.', 'w2'], ['Same number: true.', 'w3'], ['Not the same: false.', 'w4']])],
+].map(([id, title, run, extra]) => ({ id, title, run, ...extra }));
+
+boot();
+</script>
+</body>
+</html>

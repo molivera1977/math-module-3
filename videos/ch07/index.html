@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two steps: how many more · Math Module 3</title>
+<link rel="stylesheet" href="../lib/engine.css?v=aef94347">
+<link rel="expect" href="#bar" blocking="render">
+</head>
+<body>
+<script src="../lib/engine.js?v=d6885892"></script>
+<script src="../lib/mm3.js?v=2ebd6c88"></script>
+<script src="../lib/embed.js?v=82d275d3"></script>
+<script src="audio/en/timings.js?v=272517c4"></script>
+<script>
+'use strict';
+/* Mr. O's 4th grade · Math Module 3, Lesson 3.5 (4.OA.2, 4.OA.3): two steps, times as many and then how many more.
+   The reminder for the Pre-Warm-Up / Warm-Up Watch cards Z18 and W31 and the hint for Practice spot 10.
+   HIS lessons only (11/13 "emphasize what I taught"; 11/16 notes: math-module-3-videos/lesson-notes.md §7):
+   · read = his test-review routine (11/16 "yes"): red brackets round each fact, green underline under
+     "times as many", red underline under the question, and a thicker red line under "How many more" when Ava says it
+   · step1 = his Test Review board, model 1 (his times bar): Nina one box of 8 on top (the smaller number, his tag),
+     Omar six boxes of 8, the total under the bracket; 6 × 8 = 48
+   · stop = the site's card for this kind: "Do not stop. The question asks how many more." — big, over a dimmed step 1,
+     with the question and its thick line still in view
+   · step2 = his Test Review board, model 2 (his "more than" bar, dMoreBar, solid as he drew it), on a fresh board titled
+     "Step 2": Omar's one long bar of 48, then Nina's 8 and the missing part n (the same italic n as in the equations),
+     both bars the same length; 8 + n = 48 → 48 − 8 = n → n = 40; his answer line "__ more fish".
+     Lesson 3.5: "Break up the problem into smaller steps."
+   · trap = the site's most common slip here, "Did only the first step", in the series' Watch out layout (Video Director
+     11/16): the wrong line on top (only the 48 slashed), the right line ✓ below
+   Numbers 6 × 8 = 48, 48 − 8 = 40 (scripts.md §7, checked by math-module-3/tools/check_videos.js). Colours: BLUE = the
+   numbers in the problem, ORANGE = the answer, RED = a mistake only (and his question marks), GREEN = his underline
+   under "times as many".
+   LOCAL HELPERS (the kit lacks them): dThickUnder (a thick red line under part of the question), dPointDown (a short
+   arrow pointing down at a bar part). */
+const CHAPTER = { number: 7, title: 'Two steps: how many more', minutes: 1, language: 'en' };
+
+// a THICK red line under part of a story line (his question line, for "It asks how many more")
+const dThickUnder = (story, i, sub, t0) => {
+  const { a, b, y } = story.span(i, sub), yy = y + story.size * .24;
+  return draw(path(story.g, `M${a} ${yy}H${b}`, { stroke: RED, 'stroke-width': 11, 'stroke-linecap': 'round', fill: 'none' }, { d: 0 }), t0, .45);
+};
+// a short arrow pointing down at (x, y), drawn on at t0
+const dPointDown = (p, x, y, t0, color = ORANGE) => {
+  const a = { stroke: color, 'stroke-width': 6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', fill: 'none' };
+  draw(path(p, `M${x} ${y - 34}V${y}M${x - 12} ${y - 13}L${x} ${y}L${x + 12} ${y - 13}`, a, { d: 0 }), t0, .35);
+};
+
+const B = n => ({ t: String(n), fill: BLUE }), A = s => ({ t: String(s), fill: ORANGE });   // a problem number · the answer
+const QL = 'How many more fish does Omar catch than Nina?';
+
+const BEATS = [
+  ['intro', 'Two steps: how many more', titleBeat('Lesson 3.5', 'Two steps: how many more?', 'Multiply first. Then subtract.')],
+
+  ['read', 'Read the story', (m) => {
+    const p = panel(0);
+    // each sentence shows when Ava reads it
+    S.story = dStory(p, ['Nina catches 8 fish.', 'Omar catches 6 times as many fish as Nina.', QL], 230, 115, 0,
+      { size: 44, lead: 70, times: [m('story'), m('s2'), m('s3')] });
+    // "Bracket each fact." — the two facts, one after the other
+    dBracketFact(S.story, 0, m('b1', .2));
+    dBracketFact(S.story, 1, m('b1', .7));
+    // "Underline times as many." (green, as on his pages)
+    dUnderline(S.story, 1, 'times as many', m('ul', .64), GREEN);
+    // "Underline the question." (red) "It asks how many more." — a thicker red line under just those words
+    dUnderline(S.story, 2, null, m('q', .6), RED);
+    dThickUnder(S.story, 2, 'How many more', m('q', 2.38));
+  }],
+
+  ['step1', 'Step 1: times as many', (m) => {
+    const p = S.story.g.parentNode;
+    // "Step one."
+    S.step1 = dText(p, 'Step 1', 230, 370, .1, { size: 44, fill: INK, weight: 800, anchor: 'start' });
+    S.bar = dBarModel(p, { x: 420, yTop: 450, yBot: 570, w: 100, h: 84, t: 6, names: ['Nina', 'Omar'] });
+    // "Nina has one box of eight." — the smaller number is the top box (his tag); "Omar" waits for his sentence
+    S.bar.names(m('bar1'), 2.43);
+    S.bar.top(m('bar1', .7));
+    S.bar.write('top', '8', m('bar1', 1.55));
+    S.bar.tagTop(m('bar1', 1.95));
+    // "Omar has six boxes of eight."
+    S.bar.boxes(m('bar1', 3.15), .17);
+    S.bar.writeAll('8', m('bar1', 4.25), .12);
+    // "Six times eight is forty-eight." — the 48 waits for "forty-eight", then goes under the bracket
+    S.eq1 = dAsk(p, [B(6), ' × ', B(8), ' = ', A(48)], 4, 1290, 480, m('eq1'), { size: 68, card: BLUE_BG });
+    dReveal(S.eq1, m('eq1', 1.42));
+    S.bar.bracket(m('eq1', 1.75), '48', ORANGE);
+    // "Omar catches forty-eight fish."
+    S.ans1 = dText(p, 'Omar catches 48 fish.', 720, 815, m('n1'), { size: 48, fill: ORANGE, weight: 800 });
+  }],
+
+  ['stop', 'Do not stop', (m) => {
+    const p = S.story.g.parentNode;
+    // step 1 dims; the question and its thick line stay in view
+    [S.step1, S.bar.g, S.eq1, S.ans1].forEach(e => tw(e, { o: .2 }, .05, .4));
+    // "Do not stop." — big, in the middle, over step 1
+    dCard(p, 260, 420, 1080, 330, SUN_BG, .15);
+    dText(p, 'Do not stop.', 800, 570, .2, { size: 100, fill: RED, weight: 800 });
+    // "The question asks how many more."
+    dText(p, 'The question asks how many more.', 800, 680, m('stop', 1.38), { size: 52, fill: INK, weight: 800 });
+  }],
+
+  ['step2', 'Step 2: how many more', (m) => {
+    const p = panel(0);
+    // "Step two." — a fresh board
+    dText(p, 'Step 2', 800, 100, .1, { size: 52, fill: INK, weight: 800 });
+    // "Draw two bars the same length."
+    dText(p, 'Draw two bars the same length.', 800, 170, m('bar2'), { size: 40, fill: INK, weight: 600 });
+    // his more-than bar; its n is drawn here in the equations' italic (the kit's letter is upright), so letter ''
+    const x = 330, len = 640, yTop = 360, h = 90;
+    S.more = dMoreBar(p, { x, yTop, yBot: 490, len, h, a: 8, total: 48, letter: '', names: ['Nina', 'Omar'] });
+    const nx = x + 110 + (len - 110) / 2;   // the n part's centre (the 8 part is 110 wide: max(640·8/48, 110))
+    // "Omar's bar is forty-eight." — his one long bar first
+    S.more.names(m('top'), m('bottom') - m('top'));   // "Omar" at his sentence, "Nina" at hers
+    S.more.bottom(m('bottom', 1.15));
+    // "Nina has eight. The missing part, n, is how many more."
+    S.more.top(m('top', .68));
+    S.more.unknown(m('top', 1.62));
+    show(M(p, ['n'], { x: nx, y: yTop + 15, size: 64, fill: ORANGE, o: 0 }), m('top', 2.5), .3);
+    dText(p, 'how many more', nx, yTop - h / 2 - 54, m('top', 3.45), { size: 38, fill: ORANGE, weight: 800 });
+    dPointDown(p, nx, yTop - h / 2 - 8, m('top', 3.6));
+    // "Eight plus n is forty-eight."
+    dLine(p, [B(8), ' + ', A('n'), ' = ', B(48)], 1270, 380, m('eq2'), { size: 64, card: BLUE_BG });
+    // "So forty-eight minus eight is n."
+    dLine(p, [B(48), ' − ', B(8), ' = ', A('n')], 1270, 510, m('eq3'), { size: 64, card: BLUE_BG });
+    // "So n is forty." — 40 waits for "forty"
+    const ans = dAsk(p, [A('n'), ' = ', A(40)], 2, 1270, 640, m('ans', .5), { size: 64, card: ORANGE_BG });
+    dReveal(ans, m('ans', .9));
+    // "Omar catches forty more fish."
+    dText(p, 'Omar catches 40 more fish.', 800, 800, m('ans', 1.82), { size: 52, fill: ORANGE, weight: 800 });
+  }],
+
+  ['trap', 'Watch out', (m) => {
+    const p = panel(0);
+    dWatchOut(p, .3, 800, 110);
+    // "Forty-eight is only step one." — the wrong line on top, only the 48 slashed
+    dMistake(p, [{ t: 'n', fill: INK }, ' = ', { t: '48', fill: RED }], 800, 290, m('x'), '48 is only step one.', { size: 76, strike: [2, 2] });
+    // "Step two takes away Nina's eight."
+    dText(p, "Step 2 takes away Nina's 8.", 800, 500, m('more'), { size: 46, fill: INK, weight: 800 });
+    // "Forty-eight minus eight is forty." — the right line below (dRight's orange card), its 40 and ✓ waiting for "forty"
+    const good = dAsk(p, [B(48), ' − ', B(8), ' = ', A(40)], 4, 800, 680, m('more', 2.45), { size: 76, card: ORANGE_BG });
+    dReveal(good, m('more', 4.3));
+    dTick(p, good._card.x + good._card.w + 44, 680 - 76 * .3, m('more', 4.7));
+  }, { minDur: 11.5 }],
+
+  ['wrap', 'Remember', rememberBeat([['Step 1: multiply.', 'w1'], ['Step 2: subtract.', 'w2'], ['Answer how many more.', 'w3']])],
+].map(([id, title, run, extra]) => ({ id, title, run, ...extra }));
+
+boot();
+</script>
+</body>
+</html>

@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pick the equation · Math Module 3</title>
+<link rel="stylesheet" href="../lib/engine.css?v=aef94347">
+<link rel="expect" href="#bar" blocking="render">
+</head>
+<body>
+<script src="../lib/engine.js?v=d6885892"></script>
+<script src="../lib/mm3.js?v=2ebd6c88"></script>
+<script src="../lib/embed.js?v=82d275d3"></script>
+<script src="audio/en/timings.js?v=171b9878"></script>
+<script>
+'use strict';
+/* Mr. O's 4th grade · Math Module 3, Lesson 3.4 (4.OA.1, 4.OA.2): pick the equation, a letter for the unknown.
+   The reminder for the Warm-Up Watch card W26 and the hint for Practice spots 2, 9, 14, 15, 16.
+   HIS lessons only (11/13 "emphasize what I taught"; 11/16 notes: math-module-3-videos/lesson-notes.md §6):
+   · read = his test-review routine (11/16 "yes"): red brackets round each fact, green underline under
+     "times as many", red underline under the question
+   · bars = his sheet "Times as Many: Bar Models": names on the lines at the side, the smaller number is the top box
+     (one box, his "smaller number" tag), "3 times as many means 3 boxes", the same number in each box, the total under
+     the bracket (here the letter c, in the equations' italic)
+   · eq = his Lesson 3.4 goal "Write equations with letters for the unknown values" and his board line
+     "+ more than = add · × times as many = multiply"
+   · choices = the site's pick-the-equation items, judged one at a time as Ava reads them. The answer (24) is NOT worked
+     out: this video picks equations, it does not solve them
+   · divide = his missing-factor ink: n in every box, the total under the bracket, "4 × n = 40" → "40 ÷ 4 = n"
+     (here e and 24), and the wrong "24 × 3 = e" with a ✗. The value of e is never shown
+   · trap = the site's top mistake on this kind, "Picked the wrong sign" (+ for "times as many"), in the series' Watch out
+     layout (Video Director 11/16): the wrong line on top (its + whole and red, a ✗ beside it), the right line ✓ below.
+     No sign is ever struck or slashed (a slashed + read as ×)
+   Numbers 3 × 8 = c and 3 × e = 24 (scripts.md §6, checked by math-module-3/tools/check_videos.js). Colours: BLUE = the
+   numbers in the problem, ORANGE = the answer (the letter), RED = a mistake only, GREEN = his underline under
+   "times as many".
+   LOCAL HELPERS (the kit lacks them): dChoice (a choice card drawn round its own centre, so it can pop in place),
+   dPoint (a small pop), dCross (a red ✗), dTint (recolour one piece of a line), dWrong (a wrong line with a ✗ beside
+   it, nothing struck). */
+const CHAPTER = { number: 6, title: 'Pick the equation', minutes: 1, language: 'en' };
+
+// a choice card: one width for every choice, a line of maths on it, drawn round its own centre (cx, cy)
+const dChoice = (p, items, cx, cy, t0, { w = 360, h = 112, size = 64 } = {}) => {
+  const g = G(p, { x: cx, y: cy, o: 0 });
+  g._r = mk('rect', { x: -w / 2, y: -h / 2, width: w, height: h, rx: 24, fill: '#ffffff', stroke: '#c3cedb', 'stroke-width': 3 }, g);
+  g.row = tokens(g, items, { x: 0, y: size * .3, size, anchor: 'middle' });
+  show(g, t0, .4);
+  return g;
+};
+// a small pop on a card while Ava reads it (dNudge's 1.22 is too big for a wide card)
+const dPoint = (e, t0) => { tw(e, { s: 1.07 }, t0, .3, out); tw(e, { s: 1 }, t0 + .3, .35, io); };
+// a red ✗ centred on (x, y), like dTick's ✓
+const dCross = (p, x, y, t0, color = RED) => {
+  const a = { stroke: color, 'stroke-width': 9, 'stroke-linecap': 'round', fill: 'none' };
+  draw(path(p, `M${x - 20} ${y - 20}L${x + 20} ${y + 20}`, a, { d: 0 }), t0, .25);
+  draw(path(p, `M${x + 20} ${y - 20}L${x - 20} ${y + 20}`, a, { d: 0 }), t0 + .2, .25);
+};
+// recolour one piece of a line (the wrong part of a choice turns red)
+const dTint = (piece, fill, t0) => piece.querySelectorAll('text').forEach(e => tw(e, { c_fill: fill }, t0, .4));
+// a wrong line: dMistake's red card with the wrong sign whole and red, NOTHING struck, and a red ✗ beside the card at tx
+const dWrong = (p, items, x, y, t0, tx, { size = 72 } = {}) => {
+  const line = dLine(p, items, x, y, t0, { size, card: RED_BG });
+  dCross(p, line._card.x + line._card.w + 50, y - size * .3, tx);
+  return line;
+};
+
+const B = n => ({ t: String(n), fill: BLUE }), L = s => ({ t: s, fill: ORANGE }), K = s => ({ t: s, fill: INK });   // a problem number · the letter · ink
+const Q1 = "Which equation finds Leo's cards? ", Q2 = 'Use the letter c.';
+
+const BEATS = [
+  ['intro', 'Pick the equation', titleBeat('Lesson 3.4', 'Pick the equation', 'Use a letter for the number you do not know.')],
+
+  ['read', 'Read the story', (m) => {
+    const p = panel(0);
+    // each sentence shows when Ava reads it; "Use the letter c." joins the question's line when she says it
+    S.story = dStory(p, ['Ella has 8 cards.', 'Leo has 3 times as many cards as Ella.', Q1.trim()], 230, 130, 0,
+      { size: 44, lead: 72, times: [m('story'), m('s2'), m('s3')] });
+    dStory(p, [Q2], 230 + uiW(Q1, 44), 274, 0, { size: 44, times: [m('s3', 2.61)] });
+    // "Bracket each fact." — the two facts, one after the other
+    dBracketFact(S.story, 0, m('b1', .2));
+    dBracketFact(S.story, 1, m('b1', .7));
+    // "Underline times as many." (green, as on his pages)
+    dUnderline(S.story, 1, 'times as many', m('ul', .6), GREEN);
+    // "Underline the question." (red, under the question itself)
+    dUnderline(S.story, 2, null, m('q', .6), RED);
+  }],
+
+  ['bars', 'Draw the bar model', (m) => {
+    const p = S.story.g.parentNode;
+    S.bar = dBarModel(p, { x: 520, yTop: 410, yBot: 545, w: 120, h: 90, t: 3, names: ['Ella', 'Leo'] });
+    // "Ella has eight, the top box." — her name on its line, her one box, 8 in it, his "smaller number" tag
+    S.bar.names(m('top'), m('bottom') - m('top'));   // "Leo" waits for his sentence
+    S.bar.top(m('top', .35));
+    S.bar.write('top', '8', m('top', .62));
+    S.bar.tagTop(m('top', 1.35));
+    // "Leo has three boxes of eight."
+    S.bar.boxes(m('bottom', .75), .25);
+    S.bar.writeAll('8', m('bottom', 1.72), .2);
+    // "Leo's total is the letter c." — the bracket under his boxes, then a big c in the equations' italic
+    S.bar.bracket(m('c', .45), '');
+    show(M(S.bar.g, ['c'], { x: S.bar._mid, y: 692, size: 72, fill: ORANGE, o: 0 }), m('c', 1.45), .35);
+  }],
+
+  ['eq', 'Write the equation', (m) => {
+    const p = S.story.g.parentNode;
+    // "Times as many means times."
+    dText(p, 'Times as many means ×.', 1235, 525, m('rule'), { size: 44, fill: INK, weight: 800 });
+    // "Three times eight equals c."
+    dLine(p, [B(3), ' × ', B(8), ' = ', L('c')], 1235, 670, m('eq'), { size: 76, card: BLUE_BG });
+  }],
+
+  ['choices', 'Look at the choices', (m) => {
+    const p = panel(0);
+    // the story's question stays in sight (the problem's own words)
+    dText(p, Q1 + Q2, 800, 130, .2, { size: 44, fill: INK, weight: 600 });
+    // "Now look at the choices." — the three cards, one after another
+    const cx = 430, Y = [300, 490, 680], mark = cx + 180 + 50, note = cx + 180 + 110;
+    const cards = [
+      [B(3), ' + ', B(8), ' = ', L('c')],
+      [B(3), ' × ', L('c'), ' = ', B(8)],
+      [B(3), ' × ', B(8), ' = ', L('c')],
+    ].map((items, i) => dChoice(p, items, cx, Y[i], m('ch', .3 + i * .4)));
+    // "Three plus eight equals c? Plus is not times as many. Not this one."
+    dPoint(cards[0], m('plus'));
+    dTint(cards[0].row[1], RED, m('plus', 2.17));
+    dText(p, 'Plus is not times as many.', note, Y[0] + 14, m('plus', 2.4), { size: 40, fill: RED, weight: 700, anchor: 'start' });
+    dCross(p, mark, Y[0], m('plus', 4.48));
+    // "Three times c equals eight? The letter is in the wrong place."
+    dPoint(cards[1], m('place'));
+    dTint(cards[1].row[2], RED, m('place', 2.23));
+    dText(p, 'The letter is in the wrong place.', note, Y[1] + 14, m('place', 2.45), { size: 40, fill: RED, weight: 700, anchor: 'start' });
+    dCross(p, mark, Y[1], m('place', 3.4));
+    // "Three times eight equals c. Yes!" — the right one gets the answer colour and a ✓
+    dPoint(cards[2], m('right'));
+    dTick(p, mark, Y[2], m('right', 2.6));
+    tw(cards[2]._r, { c_fill: ORANGE_BG }, m('right', 2.75), .4);
+  }],
+
+  ['divide', 'Know the larger number', (m) => {
+    const p = panel(0);
+    // the screen says what Ava says: her question, then the new fact and the question as she reads them
+    dText(p, 'What if you know the larger number?', 230, 125, m('big'), { size: 44, fill: INK, weight: 800, anchor: 'start' });
+    const Q = 'How many does Ella have? ';
+    dStory(p, ['Leo has 24 cards.', Q.trim()], 230, 205, 0, { size: 44, lead: 72, times: [m('d1'), m('d1', 2.35)] });
+    dStory(p, ['Use the letter e.'], 230 + uiW(Q, 44), 277, 0, { size: 44, times: [m('d1', 4.22)] });
+    // his bar model again: Ella one box, Leo three boxes
+    const bar = dBarModel(p, { x: 520, yTop: 410, yBot: 545, w: 120, h: 90, t: 3, names: ['Ella', 'Leo'] });
+    bar.names(.4, 0);
+    bar.top(.55);
+    bar.boxes(.65, .12);
+    // "…the larger number?" — the larger number's place, under the bracket
+    bar.bracket(m('big', .75), '?');
+    // "Leo has twenty-four cards." — 24 under the bracket (a number in the problem: blue)
+    bar.total('24', m('d1', .76), BLUE);
+    // "Use the letter e." — e in her box
+    bar.write('top', 'e', m('d1', 5.0), ORANGE);
+    // "Three times e equals twenty-four." — then e in each of Leo's boxes, as on his Test Review ("n in every box")
+    dLine(p, [B(3), ' × ', L('e'), ' = ', B(24)], 1230, 460, m('d2'), { size: 72, card: BLUE_BG });
+    bar.writeAll('e', m('d2', .85), .15, ORANGE);
+    // "So twenty-four divided by three equals e." — e's value is never shown
+    dLine(p, [B(24), ' ÷ ', B(3), ' = ', L('e')], 1230, 610, m('d3', .35), { size: 72, card: BLUE_BG });
+    // "Not twenty-four times three." — the wrong one: its × whole and red, a ✗ beside it (nothing struck)
+    dWrong(p, [K('24'), { t: ' × ', fill: RED }, K('3'), K(' = '), K('e')], 1230, 760, m('nt', .35), m('nt', 1.1));
+  }, { minDur: 18.5 }],
+
+  ['trap', 'Watch out', (m) => {
+    const p = panel(0);
+    dWatchOut(p, .3, 800, 110);
+    // "Read the words first." — the fact, with his green line under "times as many"
+    dText(p, 'Read the words first.', 800, 220, m('w'), { size: 46, fill: INK, weight: 800 });
+    const fact = 'Leo has 3 times as many cards as Ella.';
+    const st = dStory(p, [fact], 800 - uiW(fact, 40) / 2, 310, m('w', .55), { size: 40 });
+    dUnderline(st, 0, 'times as many', m('w', .95), GREEN);
+    // "Times as many means times, not plus." — the wrong line on top (+ whole and red, ✗ at "not plus"),
+    // the right line ✓ below at "means times"
+    dWrong(p, [K('3'), { t: ' + ', fill: RED }, K('8'), K(' = '), K('c')], 800, 490, m('x'), m('x', 1.85));
+    dRight(p, [B(3), ' × ', B(8), ' = ', L('c')], 800, 670, m('x', .95), { size: 72 });
+  }, { minDur: 9 }],
+
+  ['wrap', 'Remember', rememberBeat([['Bracket and underline.', 'w1'], ['Times as many means ×, not +.', 'w2'], ['Know the larger number? Divide.', 'w3']])],
+].map(([id, title, run, extra]) => ({ id, title, run, ...extra }));
+
+boot();
+</script>
+</body>
+</html>

@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Lexend:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=m3c1" />
+  <link rel="stylesheet" href="style.css?v=m3v1" />
 </head>
 <body>
 <canvas id="confetti-canvas"></canvas>
@@ -378,6 +378,7 @@
     </div>
     <div id="q-words"></div>
     <div id="q-visual"></div>
+    <div id="video-host"></div><!-- 🎬 a Practice question's "Show me" video (video.js) -->
 
     <div class="options-grid" id="answers" role="radiogroup" aria-label="Answer choices"></div>
 
@@ -389,6 +390,7 @@
     </div>
 
     <div id="feedback" class="feedback-box"></div>
+    <div id="video-host-miss"></div><!-- 🎬 "Watch how" after a miss: under the red box, not inside it (video.js) -->
 
     <div class="controls">
       <button id="confirm-btn" class="action-btn hidden" onclick="app.confirmAnswer()">✅ That's My Answer!</button>
@@ -540,9 +542,10 @@
 
 <script src="share.js?v=9"></script>
 <script src="form-label.js?v=1"></script>
-<!-- the Kokoro voice (Marcos 11/3: "Kokoro (recorded)"): every line the site can say, made ahead (site-tests mm3-kokoro.spec.js
-     → kokoro-voice/make_lines.py); kokoro-voice.js plays them in place of the device voice. Before next-waits.js, which listens to it. -->
-<script src="kokoro/lines.js?v=ffb01187"></script>
+<!-- the recorded voice = Ava (Marcos 11/16: "I want Ava" → the whole site, like MM4): every line the site can say, made ahead
+     (site-tests mm3-kokoro.spec.js → kokoro-voice/make_ava_kokoro.py); kokoro-voice.js plays them in place of the device voice.
+     Before next-waits.js, which listens to it. -->
+<script src="kokoro/lines.js?v=2e1a2ad9"></script>
 <script src="kokoro-voice.js?v=ks1116"></script>
 <script src="next-waits.js?v=1" data-hold='#next-btn, #lc-next'></script>
 <script src="data/form_z.js?v=m3c1"></script>
@@ -560,6 +563,10 @@
 <script src="visuals.js?v=m3c1"></script>
 <script src="school-clock.js?v=1"></script>
 <script src="spot-sync.js?v=3"></script>
-<script src="script.js?v=m3r1-roster24-spot1-school1-guest1-fair1"></script>
+<!-- 🎬 the lesson videos (11/16, as MM4): which video goes where, and the player that puts one on the page. After
+     kokoro-voice.js (video.js stops a video when the site speaks), before script.js (which uses them). -->
+<script src="data/videos.js?v=41b0bcbb"></script>
+<script src="video.js?v=m3v2"></script>
+<script src="script.js?v=m3v1-roster24-spot1-school1-guest1-fair1-ans1"></script>
 </body>
 </html>
