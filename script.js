@@ -71,7 +71,7 @@ const STEP_NEXT_SECS = 3;
 const STORAGE_KEY   = 'mm3_session_v1';
 const SCORES_KEY    = 'mm3_scores_v1';
 const RNDQ_SESSION_ID_KEY = 'mm3_session_id_v1';
-const SESSION_ID = (() => {
+let SESSION_ID = (() => {   // `let`: a resumed try takes back its own number (12/1)
   let id = localStorage.getItem(RNDQ_SESSION_ID_KEY);
   if (!id) { id = 'M3-' + Math.random().toString(36).slice(2, 9).toUpperCase(); localStorage.setItem(RNDQ_SESSION_ID_KEY, id); }
   return id;
@@ -1614,6 +1614,10 @@ const app = {
     this.startedAt = saved.startedAt || new Date().toISOString();
     this.version = saved.version || 0;           // the saved questions are already that version's
     this.twin = null; this.lastMissed = false;   // a twin is a bonus question — it is not carried across a restart
+    // 12/1 (Marcos: a try listed twice, both "still going" → "fix the 10 sites"): the page forgets the try's
+    // number when a part starts, so a reopened page made a new one and the resumed try's saves landed on a NEW
+    // sheet row. Take the try's own number back (and keep it, so a reload in the middle still knows it).
+    if (saved.sessionId) { SESSION_ID = saved.sessionId; localStorage.setItem(RNDQ_SESSION_ID_KEY, SESSION_ID); }
     logEvent('resume');
     this.show('quiz-screen');
     this.startTimer();
@@ -1625,6 +1629,7 @@ const app = {
 
   saveProgress() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      sessionId:       SESSION_ID,   // 12/1: the try's own number, so a resume keeps it (one row on the sheet)
       studentName:     this.studentName,
       currentForm:     this.currentForm,
       currentBank:     this.currentBank,
